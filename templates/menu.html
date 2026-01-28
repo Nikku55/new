@@ -1,0 +1,118 @@
+
+
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Menu</title>
+   <link rel="stylesheet" href="{% static 'css/food.css' %}">
+</head>
+<body>
+
+<!-- Navbar same -->
+<div class="menubar">
+    <div class="tags">
+        <a href="{% url 'food' %}">Home</a>
+            <a href="{% url 'menu' %}">Menu</a>
+            <a href="#">Service</a>
+            <a href="{% url 'about' %}">About</a>
+            <a href="{% url 'contact' %}">Contact</a>
+    </div>
+</div>
+
+<h1 style="text-align:center; margin:30px;">Our Menu</h1>
+
+<div class="sectionbar">
+
+
+<!-- PRODUCT 1–25 -->
+<script>
+const products = [
+  {img:"{% static 'Images/pizza.jpeg' %}", name:"Pizza", price:299},
+  {img:"{% static 'Images/burger.jpeg' %}", name:"Burger", price:199},
+  {img:"{% static 'Images/pasta.jpeg' %}", name:"Pasta", price:249},
+  {img:"{% static 'Images/sandwich.jpeg' %}", name:"Sandwich", price:149},
+  {img:"{% static 'Images/fries.jpeg' %}", name:"Fries", price:99},
+  {img:"{% static 'Images/noodles.jpeg' %}", name:"Noodles", price:179},
+  {img:"{% static 'Images/momos.jpeg' %}", name:"Momos", price:129},
+  {img:"{% static 'Images/hotdog.jpeg' %}", name:"Hot Dog", price:159},
+  {img:"{% static 'Images/roll.jpeg' %}", name:"Roll", price:139},
+  {img:"{% static 'Images/taco.jpeg' %}", name:"Taco", price:189},
+  {img:"{% static 'Images/icecream.jpeg' %}", name:"Ice Cream", price:89},
+  {img:"{% static 'Images/cake.jpeg' %}", name:"Cake", price:349},
+  {img:"{% static 'Images/donut.jpeg' %}", name:"Donut", price:79},
+  {img:"{% static 'Images/coffee.jpeg' %}", name:"Coffee", price:99},
+  {img:"{% static 'Images/tea.jpeg' %}", name:"Tea", price:49},
+  {img:"{% static 'Images/milkshake.jpeg' %}", name:"Milk Shake", price:149},
+  {img:"{% static 'Images/colddrink.jpeg' %}", name:"Cold Drink", price:69},
+  {img:"{% static 'Images/nachos.jpeg' %}", name:"Nachos", price:159},
+  {img:"{% static 'Images/soup.jpeg' %}", name:"Soup", price:119},
+  {img:"{% static 'Images/salad.jpeg' %}", name:"Salad", price:129}
+];
+
+document.write(
+products.map(p=>`
+<div class="product">
+    <img src="${p.img}">
+    <h3>${p.name} <span>₹${p.price}</span></h3>
+
+    <button class="add-btn" onclick="addCart(this)">ADD TO CART</button>
+
+    <div class="qty-box">
+        <button onclick="decrease(this)">−</button>
+        <span>1</span>
+        <button onclick="increase(this)">+</button>
+    </div>
+</div>
+`).join("")
+);
+
+
+
+function getCSRFToken() {
+    return document.cookie.split('; ')
+        .find(row => row.startsWith('csrftoken='))
+        ?.split('=')[1];
+}
+
+function placeOrder() {
+
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    if(cart.length === 0){
+        alert("Cart is empty");
+        return;
+    }
+
+    let total = 0;
+    cart.forEach(i => total += i.price * i.qty);
+
+    fetch("/api/order/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCSRFToken()
+        },
+        body: JSON.stringify({
+            items: cart,
+            total_price: total
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.order_id){
+            // ✅ redirect to bill
+            window.location.href = `/bill/?order_id=${data.order_id}`;
+        } else {
+            alert("Order failed");
+            console.log(data);
+        }
+    })
+}
+</script>
+
+</div>
+<script src="{% static 'js/food.js' %}"></script>
+</body>
+</html>

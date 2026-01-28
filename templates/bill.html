@@ -1,0 +1,280 @@
+{% comment %} {% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Bill</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body {
+    background: #f4f6f9;
+}
+.bill-box {
+    max-width: 800px;
+    margin: 40px auto;
+    background: #fff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+}
+.bill-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+.bill-header h2 {
+    margin: 0;
+}
+.bill-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+.table th {
+    background: #343a40;
+    color: #fff;
+}
+.total-row td {
+    font-size: 18px;
+    font-weight: bold;
+}
+.print-btn {
+    text-align: center;
+    margin-top: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bill-box">
+    <div class="bill-header">
+        <h2>🧾 Order Bill</h2>
+        <p class="text-muted">Thank you for your order</p>
+    </div>
+
+    <div class="bill-info">
+        
+        <div>
+            <strong>Date:</strong> <span id="orderDate">--</span>
+        </div>
+    </div>
+<h2> Order ID:{{ order.id }}</h2>
+
+<p>
+Customer: 
+{% if order.user %}
+    {{ order.user.username }}
+{% else %}
+    {{ order.customer_name }}
+{% endif %}
+</p>
+
+<p>Location: {{ order.location }}</p>
+<p>Total Price: ₹{{ order.total_price }}</p>
+
+<h3>Items:</h3>
+<table border="1" cellpadding="5" cellspacing="0">
+    <tr>
+        <th>Product</th>
+        <th>Quantity</th>
+        <th>Price</th>
+        <th>Subtotal</th>
+    </tr>
+    {% for item in items %}
+    <tr>
+        <td>{{ item.product_name }}</td>
+        <td>{{ item.quantity }}</td>
+        <td>₹{{ item.price }}</td>
+        <td>₹{{ item.subtotal }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+
+    <div class="print-btn">
+        <button class="btn btn-success" onclick="window.print()">🖨 Print Bill</button>
+        <a href="{% url 'food' %}" class="btn btn-secondary">⬅ Back</a>
+    </div>
+</div>
+
+<script>
+function getOrderIdFromURL() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("order_id");
+}
+
+function fetchBill() {
+    const orderId = getOrderIdFromURL();
+    
+
+    fetch(`/api/order/${orderId}/`)
+        .then(res => res.json())
+        .then(data => {
+            renderBill(data);
+        })
+        
+}
+
+function renderBill(data) {
+    document.getElementById("orderId").innerText = data.order_id;
+    document.getElementById("orderDate").innerText =
+        new Date(data.created_at).toLocaleString();
+
+    const tbody = document.getElementById("billBody");
+    tbody.innerHTML = "";
+
+    let total = 0;
+
+    data.items.forEach(item => {
+        total += item.subtotal;
+
+        tbody.innerHTML += `
+            <tr>
+                <td>${item.product_name}</td>
+                <td>${item.quantity}</td>
+                <td>₹${item.price}</td>
+                <td>₹${item.subtotal}</td>
+            </tr>
+        `;
+    });
+
+    document.getElementById("grandTotal").innerText = `₹${total}`;
+}
+
+fetchBill();
+</script>
+
+</body>
+</html> {% endcomment %}
+
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Bill - #{{ order.id }}</title>
+
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body {
+    background: #f4f6f9;
+}
+.bill-box {
+    max-width: 900px;
+    margin: 40px auto;
+    background: #fff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.1);
+}
+.bill-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+.bill-header h2 {
+    margin: 0;
+}
+.bill-info {
+    margin-bottom: 25px;
+}
+.table th {
+    background: #343a40;
+    color: #fff;
+}
+.total-row td {
+    font-size: 18px;
+    font-weight: bold;
+}
+.print-btn {
+    text-align: center;
+    margin-top: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bill-box">
+    <div class="bill-header">
+        <h2>🧾 Order Bill</h2>
+        <p class="text-muted">Thank you for your order</p>
+    </div>
+
+    <!-- Bill Info -->
+    <div class="bill-info row">
+        <div class="col-md-6">
+            <p><strong>Order ID:</strong> {{ order.id }}</p>
+            <p><strong>Date:</strong> {{ order.created_at|date:"d M Y H:i" }}</p>
+        </div>
+            <div class="col-md-4">
+                <label for="customerName" class="form-label"><strong>Customer Name:</strong></label>
+                <input type="text" id="customerName" name="customer_name" class="form-control"
+                       value="{% if order.user %}{{ order.user.username }}{% else %}{{ order.customer_name }}{% endif %}">
+            </div>
+            <div class="col-md-4">
+                <label for="phoneNumber" class="form-label"><strong>Phone Number:</strong></label>
+                <input type="text" id="phoneNumber" name="phone_number" class="form-control"
+                       value="{{ order.phone_number }}">
+            </div>
+            <div class="col-md-4">
+                <label for="location" class="form-label"><strong>Location:</strong></label>
+                <input type="text" id="location" name="location" class="form-control"
+                       value="{{ order.location }}">
+            </div>
+        
+    </div>
+
+    <!-- Items Table -->
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Price (₹)</th>
+                    <th>Subtotal (₹)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.product_name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>₹{{ item.price }}</td>
+                    <td>₹{{ item.subtotal }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr class="total-row">
+                    <td colspan="3" class="text-end">Total</td>
+                    <td>₹{{ order.total_price }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <!-- Buttons -->
+    <div class="print-btn">
+        <button class="btn btn-success" onclick="window.print()">🖨 Print Bill</button>
+        <a href="{% url 'food' %}" class="btn btn-secondary">⬅ Back</a>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script>
+  
+</script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

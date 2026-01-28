@@ -1,0 +1,126 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Contact Us</title>
+    <link rel="stylesheet" href="{% static 'css/food.css ' %}">
+</head>
+<body>
+
+<!-- Navbar same -->
+<div class="menubar">
+    <div class="tags">
+        <a href="{% url 'food' %}">Home</a>
+            <a href="{% url 'menu' %}">Menu</a>
+            <a href="#">Service</a>
+            <a href="{% url 'about' %}">About</a>
+            <a href="{% url 'contact' %}">Contact</a>
+    </div>
+</div>
+
+
+
+<footer class="footer">
+
+    <div class="footer-container">
+
+        <div class="footer-box">
+            <h4>About Sephora</h4>
+            <ul>
+                <li>About Sephora</li>
+                <li>Newsroom</li>
+                <li>Careers</li>
+                <li>Social Impact</li>
+                <li>Affiliates</li>
+                <li>Supply Chain Transparency</li>
+                <li>Sitemap</li>
+                <li>Sephora Global</li>
+                <li>Sephoria</li>
+            </ul>
+        </div>
+
+        <div class="footer-box">
+            <h4>My Sephora</h4>
+            <ul>
+                <li>My Account</li>
+                <li>Order Status</li>
+                <li>Beauty Insider</li>
+                <li>Rewards Bazaar</li>
+                <li>Loves</li>
+                <li>Play! by Sephora</li>
+                <li>Free Shipping</li>
+                <li>Download App</li>
+            </ul>
+        </div>
+
+        <div class="footer-box">
+            <h4>Help & FAQs</h4>
+            <ul>
+                <li>Online Ordering</li>
+                <li>Shipping</li>
+                <li>Billing</li>
+                <li>Returns & Exchange</li>
+                <li>International Shipping</li>
+                <li>Customer Service</li>
+                <li>Contact Us</li>
+                <li>Accessibility</li>
+            </ul>
+        </div>
+
+        <div class="footer-box">
+            <h4>Ways to Shop</h4>
+            <ul>
+                <li>New Arrivals</li>
+                <li>Bestsellers</li>
+                <li>Gift Cards</li>
+                <li>Store Locator</li>
+                <li>Book Appointment</li>
+                <li>Sephora + Google</li>
+            </ul>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <div class="footer-bottom">
+
+        <div class="email-box">
+            <p>Sign up for Sephora emails</p>
+            <input type="email" placeholder="Enter your email">
+            <button>Subscribe</button>
+        </div>
+
+        <div class="city-box">
+            <label>Select City</label>
+            <select>
+                <option>Select city</option>
+                <option>Moradabad</option>
+                <option>Rampur</option>
+                <option>Amroha</option>
+                <option>Agra</option>
+                <option>Noida</option>
+                <option>Ghaziabad</option>
+                <option>Meerut</option>
+                <option>Lucknow</option>
+            </select>
+        </div>
+
+        <div class="social-icons">
+            <i class="fa-brands fa-linkedin"></i>
+            <i class="fa-brands fa-facebook"></i>
+            <i class="fa-brands fa-twitter"></i>
+            <i class="fa-brands fa-instagram"></i>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <div class="copyright">
+        © 2025 Sephora Clone. All Rights Reserved.
+</div>
+<script src="{% static 'js/food.js' %}"></script>
+</body>
+</html>
